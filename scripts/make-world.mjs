@@ -1,4 +1,4 @@
-// Draws public/world.svg, the map behind the page. Run: node scripts/make-world.mjs
+// Draws src/world.svg, the map behind the page. Run: node scripts/make-world.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { geoMercator, geoPath } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
@@ -18,7 +18,7 @@ const arcs = stops.slice(1).map(([x, y], i) => {
 const dots = stops.slice(0, -1).map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`);
 
 writeFileSync(
-  new URL('../public/world.svg', import.meta.url),
+  new URL('../src/world.svg', import.meta.url),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">
 <path fill="#124a63" d="${path(feature(atlas, atlas.objects.land))}"/>
 <path fill="none" stroke="#1b5a77" d="${path(mesh(atlas, atlas.objects.countries, (a, b) => a !== b))}"/>

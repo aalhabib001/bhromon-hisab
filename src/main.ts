@@ -1,5 +1,6 @@
-import '@fontsource/montserrat/500.css';
-import '@fontsource/montserrat/700.css';
+// The other letters are in style.css: here every subset contains the space, so all of them would always load.
+import '@fontsource/montserrat/latin-500.css';
+import '@fontsource/montserrat/latin-700.css';
 import '@fontsource-variable/anek-bangla/wdth.css';
 import './style.css';
 import { CaptionEditor } from './caption-editor';
@@ -7,13 +8,15 @@ import { EmptyRangeError, type Film, makeFilm, type Part } from './film/film';
 import { type FormatName, FORMATS } from './film/frame';
 import type { Days } from './film/stays';
 import { showExportGuide } from './export-guide';
-import { formatDay, formatNumber, t, type TextKey, translatePage } from './i18n';
+import { fillAttributes, formatDay, formatNumber, t, type TextKey } from './i18n';
+import { warnInApp } from './in-app';
 import { BorderMap } from './map/borders';
 import { loadCountries } from './map/countries';
 import { loadPlaces } from './map/places';
 import { SatelliteMap } from './map/satellite';
 import { Preview } from './preview';
-import { exportVideo, NoEncoderError } from './render/export';
+import { ExporterError, frameSize, NoEncoderError } from './render/quality';
+import { countriesAtDayEnd } from './render/recap';
 import { planLabels } from './render/labels';
 import type { Caption } from './render/captions';
 import { type Look, measureLabel, Renderer } from './render/renderer';
@@ -27,10 +30,15 @@ import { type EditedPart, TripEditor } from './trip-editor';
 
 const LENGTHS = [20, 30, 40, 60];
 const DEFAULT_LENGTH = 40;
+const RESOLUTIONS = [1080, 720];
+const FRAME_RATES = [30, 60];
 const LIMITS = [15, 30, 45, 60, 90];
 const DEFAULT_LIMIT = 60;
-/** The sample is only a first impression, so it loads a lighter map. */
-const MAX_TILES = { sample: 250, own: 900 };
+/** Most satellite tiles and most tiles with small place names. The sample is only a first impression, so it loads far less. */
+const DETAIL = { sample: { tiles: 70, names: 4 }, own: { tiles: 900, names: 60 } };
+const detail = () => (isSample ? DETAIL.sample : DETAIL.own);
+/** Canvas text does not wait for web fonts. @param letters text that will be drawn */
+const loadFonts = (letters: string) => Promise.all([500, 700].map((weight) => document.fonts.load(`${weight} 40px Montserrat`, letters)));
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => byId<HTMLInputElement>(id);
@@ -41,8 +49,9 @@ const setText = (id: string, value: string) => {
   byId(id).textContent = value;
 };
 
-translatePage();
+fillAttributes();
 showExportGuide();
+warnInApp();
 const range = byId<HTMLSelectElement>('range');
 const length = byId<HTMLSelectElement>('seconds');
 const limit = byId<HTMLSelectElement>('limit');
@@ -51,6 +60,9 @@ const secondsOptions = (choices: number[], chosen: number) =>
 length.append(...secondsOptions(LENGTHS, DEFAULT_LENGTH));
 limit.append(...secondsOptions(LIMITS, DEFAULT_LIMIT));
 
+byId('resolution').append(...RESOLUTIONS.map((r) => new Option(t('export.resolution', { lines: r }), String(r))));
+byId('fps').append(...FRAME_RATES.map((f) => new Option(t('export.fps', { fps: f }), String(f))));
+
 const fillSelect = (id: string, names: string[]) =>
   byId<HTMLSelectElement>(id).append(...names.map((n) => new Option(t(`style.${id}.${n}` as TextKey), n)));
 fillSelect('format', Object.keys(FORMATS));
@@ -58,7 +70,7 @@ fillSelect('mapStyle', Object.keys(MAP_STYLES));
 fillSelect('palette', [...Object.keys(PALETTES), 'one']);
 
 /** Settings that are remembered as they stand on the page. */
-const FIELDS = ['title', 'maker', 'range', 'from', 'to', 'seconds', 'fit', 'limit', 'format', 'mapStyle', 'palette', 'colour', 'hide', 'names', 'borders', 'vehicles', 'miles'];
+const FIELDS = ['title', 'maker', 'range', 'from', 'to', 'seconds', 'fit', 'limit', 'format', 'mapStyle', 'palette', 'colour', 'hide', 'names', 'borders', 'vehicles', 'miles', 'recap', 'resolution', 'fps'];
 interface SavedSettings {
   fields: Record<string, string | boolean>;
   parts: EditedPart[];
@@ -78,6 +90,7 @@ let current: { film: Film; renderer: Renderer; ready: Promise<void> } | undefine
 let building = new AbortController();
 let exporting: AbortController | undefined;
 let videoUrl: string | undefined;
+let screenLock: WakeLockSentinel | undefined;
 
 /** Shows a changed title, text or unit; the film itself stays the same. */
 function updateLook(): void {
@@ -96,7 +109,7 @@ function showAlone({ from, to }: Days): void {
   build();
 }
 
-const tripEditor = new TripEditor(byId('scenes'), byId('allTrips'), loadCountries, (focus) => build(focus), updateLook, showAlone);
+const tripEditor = new TripEditor(byId('scenes'), byId('allTrips'), (focus) => build(focus), updateLook, showAlone);
 const captionEditor = new CaptionEditor(byId('captions'), updateLook);
 
 const readLook = (): Look => ({
@@ -109,6 +122,7 @@ const readLook = (): Look => ({
   colours: input('palette').value === 'one' ? [input('colour').value] : PALETTES[input('palette').value as PaletteName],
   vehicles: input('vehicles').checked,
   vehicleChoices: tripEditor.vehicleChoices,
+  recap: input('recap').checked,
 });
 
 function saveSettings(): void {
@@ -157,7 +171,7 @@ async function loadMap(film: Film, signal: AbortSignal): Promise<void> {
   const failed = await map.prepare(
     film.camera,
     input('mapStyle').value as MapStyleName,
-    isSample ? MAX_TILES.sample : MAX_TILES.own,
+    detail().tiles,
     signal,
     (share) => {
       byId<HTMLProgressElement>('loadBar').value = share;
@@ -182,7 +196,8 @@ async function loadBorders(film: Film, signal: AbortSignal): Promise<void> {
 
 async function loadLabels(film: Film, renderer: Renderer, signal: AbortSignal): Promise<void> {
   try {
-    const places = await loadPlaces(film);
+    const places = await loadPlaces(film, detail().names);
+    await loadFonts(places.map((p) => p.name).join(''));
     if (signal.aborted) return;
     renderer.labels = planLabels(film, places, measureLabel(preview.ctx));
     preview.refresh();
@@ -190,6 +205,16 @@ async function loadLabels(film: Film, renderer: Renderer, signal: AbortSignal): 
     console.error(e);
     if (!signal.aborted) showMapError(t('error.names'));
   }
+}
+
+async function loadRecap(film: Film, renderer: Renderer, signal: AbortSignal): Promise<void> {
+  try {
+    renderer.countries = countriesAtDayEnd(film.fixes, await loadCountries());
+  } catch (e) {
+    console.error(e);
+    if (!signal.aborted) showMapError(t('error.countries'));
+  }
+  preview.refresh();
 }
 
 function addDates(): void {
@@ -221,10 +246,12 @@ async function build(focus?: Part): Promise<void> {
       Math.random,
     );
     const renderer = new Renderer(film, map, borders, readLook());
-    const ready = Promise.all([loadMap(film, signal), loadLabels(film, renderer, signal), loadBorders(film, signal)]).then(() => {});
+    const loads = [loadMap(film, signal), loadLabels(film, renderer, signal), loadBorders(film, signal)];
+    // The country shapes are large, and the sample does without them.
+    if (!isSample) loads.push(loadRecap(film, renderer, signal));
+    const ready = Promise.all(loads).then(() => {});
     current = { film, renderer, ready };
     byId<HTMLButtonElement>('make').disabled = false;
-    // The sample's trips are not listed, so it does not need the country shapes either.
     if (!isSample) tripEditor.show(film);
     setText('filmLength', t('parts.length', { seconds: Math.round(film.duration) }));
     const shrunk = film.duration < film.fullDuration - 0.5;
@@ -248,7 +275,12 @@ function setDefaultTitle(): void {
   input('title').value = t('settings.defaultTitle', { year }).trim();
 }
 
+/** The code that makes the video. Most visitors only look at the page, so it loads after they open a file. */
+const loadExporter = () => import('./render/export');
+
 function openJournal(opened: Journal): void {
+  // Fetched before it is needed: a new version of the site removes the old file.
+  loadExporter().catch((e) => console.warn('The export code did not load yet', e));
   journal = opened;
   isSample = false;
   tripEditor.clear();
@@ -300,6 +332,36 @@ function readFiles(files: FileList): void {
   worker.postMessage([...files]);
 }
 
+/** A phone that turns its screen off would pause the export. The browser ends the lock whenever the page is hidden. */
+async function keepScreenOn(): Promise<void> {
+  if (!exporting || document.hidden) return;
+  try {
+    const lock = await navigator.wakeLock?.request('screen');
+    // The export can finish or be cancelled while the lock is being granted.
+    if (exporting) screenLock = lock;
+    else await lock?.release();
+  } catch (e) {
+    // Refused on a low battery, for example. The export still works while the screen is on.
+    console.warn('The screen may turn off during the export', e);
+  }
+}
+
+/** Shows the share button where the device can send a video to other apps. */
+function offerShare(file: File): void {
+  const possible = navigator.canShare?.({ files: [file] }) ?? false;
+  show('share', possible);
+  byId('share').onclick = async () => {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (e) {
+      // Closing the share menu is not an error.
+      if ((e as Error).name === 'AbortError') return;
+      console.error(e);
+      setText('settingsError', t('error.share'));
+    }
+  };
+}
+
 async function makeVideo(): Promise<void> {
   if (!current || exporting) return;
   const { film, renderer, ready } = current;
@@ -311,33 +373,43 @@ async function makeVideo(): Promise<void> {
   show('make', false);
   show('working', true);
   preview.setPlaying(false);
+  const quality = { resolution: Number(input('resolution').value), fps: Number(input('fps').value) };
+  keepScreenOn();
   try {
+    const { exportVideo } = await loadExporter().catch((e) => {
+      throw new ExporterError('The export code did not load', { cause: e });
+    });
     await ready;
     setText('exportText', t('export.working'));
-    const video = await exportVideo(film, renderer, task.signal, (share) => {
+    const video = await exportVideo(film, renderer, quality, task.signal, (share) => {
       bar.value = share;
     });
     videoUrl = URL.createObjectURL(video);
     const link = byId<HTMLAnchorElement>('download');
     link.href = videoUrl;
-    link.download = `timeline-${film.firstDay}-${film.lastDay}.mp4`;
+    link.download = `safar-${film.firstDay}-${film.lastDay}.mp4`;
+    offerShare(new File([video], link.download, { type: video.type }));
+    const { width, height } = frameSize(film, quality.resolution);
     setText(
       'exportInfo',
-      t('export.info', { width: film.camera.format.width, height: film.camera.format.height, seconds: Math.round(film.duration), size: formatNumber(video.size / 1e6, 0) }),
+      t('export.info', { width, height, fps: quality.fps, seconds: Math.round(film.duration), size: formatNumber(video.size / 1e6, 0) }),
     );
     show('done', true);
   } catch (e) {
     show('make', true);
     if (!task.signal.aborted) {
       console.error(e);
-      setText('settingsError', t(e instanceof NoEncoderError ? 'error.noEncoder' : 'error.export'));
+      setText('settingsError', t(e instanceof NoEncoderError ? 'error.noEncoder' : e instanceof ExporterError ? 'error.exporter' : 'error.export'));
     }
   } finally {
     exporting = undefined;
     show('working', false);
+    screenLock?.release();
+    screenLock = undefined;
   }
 }
 
+document.addEventListener('visibilitychange', keepScreenOn);
 input('file').onchange = () => readFiles(input('file').files!);
 const dropZone = document.querySelector('.file')!;
 addEventListener('dragover', (e) => {
@@ -363,13 +435,19 @@ limit.onchange = () => {
   build();
 };
 for (const id of ['seconds', 'fit', 'hide', 'from', 'to', 'format', 'mapStyle']) byId(id).onchange = () => build();
-for (const id of ['title', 'maker', 'names', 'miles', 'borders', 'vehicles', 'colour']) {
+for (const id of ['title', 'maker', 'names', 'miles', 'borders', 'vehicles', 'colour', 'recap']) {
   byId(id).oninput = updateLook;
 }
 input('palette').onchange = () => {
   show('oneColour', input('palette').value === 'one');
   updateLook();
 };
+for (const id of ['resolution', 'fps']) {
+  byId(id).onchange = () => {
+    resetExport();
+    saveSettings();
+  };
+}
 byId('resetSettings').onclick = () => {
   settingsStore.clear();
   byId<HTMLFormElement>('settings').reset();
@@ -385,5 +463,13 @@ byId<HTMLFormElement>('settings').onsubmit = (e) => {
 };
 
 setDefaultTitle();
-// Canvas text does not wait for web fonts, so they are loaded before the first frame.
-Promise.all([500, 700].map((weight) => document.fonts.load(`${weight} 40px Montserrat`))).then(() => build());
+// On a phone the preview is below the first screen, so its map waits until the visitor scrolls to it.
+new IntersectionObserver(
+  async ([player], observer) => {
+    if (!player.isIntersecting) return;
+    observer.disconnect();
+    await loadFonts('km 0');
+    // A file opened in the meantime has its own film.
+    if (isSample) build();
+  },
+).observe(document.querySelector('.player')!);

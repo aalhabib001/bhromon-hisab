@@ -6,8 +6,18 @@ import type { LatLon } from '../geo';
 /** Name of the country at a position, or null at sea. */
 export type CountryAt = (at: LatLon) => string | null;
 
-/** Loads the country shapes (Natural Earth, public domain) that come with the app. */
-export async function loadCountries(): Promise<CountryAt> {
+let loaded: Promise<CountryAt> | undefined;
+
+/** Loads the country shapes (Natural Earth, public domain) that come with the app, once. A failed download is tried again on the next call. */
+export function loadCountries(): Promise<CountryAt> {
+  if (!loaded) {
+    loaded = readShapes();
+    loaded.catch(() => (loaded = undefined));
+  }
+  return loaded;
+}
+
+async function readShapes(): Promise<CountryAt> {
   const { default: atlas } = await import('world-atlas/countries-50m.json');
   const topology = atlas as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>;
   const shapes = feature(topology, topology.objects.countries).features.map((f) => ({ f, box: geoBounds(f) }));

@@ -1,3 +1,41 @@
+/* Letters for place names and titles that basic Latin lacks; without the space, so each file loads only when needed. */
+@font-face {
+  font-family: Montserrat;
+  font-weight: 500;
+  src: url('@fontsource/montserrat/files/montserrat-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-19F, U+1A2-1AE, U+1B1-24F, U+1E00-1E9F;
+}
+@font-face {
+  font-family: Montserrat;
+  font-weight: 700;
+  src: url('@fontsource/montserrat/files/montserrat-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-19F, U+1A2-1AE, U+1B1-24F, U+1E00-1E9F;
+}
+@font-face {
+  font-family: Montserrat;
+  font-weight: 500;
+  src: url('@fontsource/montserrat/files/montserrat-vietnamese-500-normal.woff2') format('woff2');
+  unicode-range: U+1A0-1A1, U+1AF-1B0, U+1EA0-1EF9;
+}
+@font-face {
+  font-family: Montserrat;
+  font-weight: 700;
+  src: url('@fontsource/montserrat/files/montserrat-vietnamese-700-normal.woff2') format('woff2');
+  unicode-range: U+1A0-1A1, U+1AF-1B0, U+1EA0-1EF9;
+}
+@font-face {
+  font-family: Montserrat;
+  font-weight: 500;
+  src: url('@fontsource/montserrat/files/montserrat-cyrillic-500-normal.woff2') format('woff2');
+  unicode-range: U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: Montserrat;
+  font-weight: 700;
+  src: url('@fontsource/montserrat/files/montserrat-cyrillic-700-normal.woff2') format('woff2');
+  unicode-range: U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
 /* The palette, taken from a blue atlas at night: sea, a route line and a bus-yellow for actions. */
 :root {
   --sea: #0d3d54;
@@ -41,7 +79,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url('/world.svg') center / cover;
+  background: url('./world.svg') center / cover;
 }
 
 /* Header, tool and reading text share the same edges. */
@@ -73,6 +111,15 @@ header {
   font-size: clamp(22px, 6vw, 30px);
   font-weight: 750;
   line-height: 1.2;
+}
+
+/* Has to be read before the visitor spends time on a video that can't be saved. */
+#inApp {
+  margin: 20px 24px 0;
+  padding: 16px 20px;
+  border: 2px solid var(--action);
+  border-radius: 14px;
+  background: var(--deep);
 }
 
 /* Controls beside the preview, stacked when there is no room for both. */

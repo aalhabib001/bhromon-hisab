@@ -22,6 +22,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A phone with a travel video: glowing routes on a satellite map" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context": "https://schema.org", "@type": "WebSite", "name": "Safar", "alternateName": ["safar.habib.com.bd", "ভ্রমণ.হিসাব.বাংলা"], "url": "https://safar.habib.com.bd/"}
+    </script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "safar.habib.com.bd", "alternateName": "ভ্রমণ.হিসাব.বাংলা", "url": "https://safar.habib.com.bd/", "description": "Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "image": "https://safar.habib.com.bd/share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "aalhabib001", "url": "https://www.facebook.com/aalhabib001"}}</script>
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -31,6 +34,12 @@
       <strong class="name">safar.habib.com.bd</strong>
       <span class="hint" lang="bn">ভ্রমণ.হিসাব.বাংলা</span>
     </header>
+    <aside id="inApp" hidden>
+      <strong data-i18n="inApp.title"></strong>
+      <p data-i18n="inApp.text"></p>
+      <a class="button" id="openChrome" data-i18n="inApp.open"></a>
+      <button type="button" class="button quiet" id="copyLink" data-i18n="inApp.copy"></button>
+    </aside>
     <main>
       <div class="panel">
         <h1 data-i18n="intro.heading"></h1>
@@ -85,6 +94,13 @@
               <div class="tipped"><label class="check"><input id="borders" type="checkbox" checked /><span data-i18n="settings.borders"></span></label><button type="button" class="tip" data-i18n-tip="tip.borders"></button></div>
               <div class="tipped"><label class="check"><input id="vehicles" type="checkbox" checked /><span data-i18n="settings.vehicles"></span></label><button type="button" class="tip" data-i18n-tip="tip.vehicles"></button></div>
               <label class="check"><input id="miles" type="checkbox" /><span data-i18n="settings.miles"></span></label>
+              <div class="tipped"><label class="check"><input id="recap" type="checkbox" checked /><span data-i18n="settings.recap"></span></label><button type="button" class="tip" data-i18n-tip="tip.recap"></button></div>
+
+              <div class="tipped"><h3 data-i18n="export.quality"></h3><button type="button" class="tip" data-i18n-tip="tip.quality"></button></div>
+              <div class="pair">
+                <label class="field"><span data-i18n="export.resolutionLabel"></span><select id="resolution"></select></label>
+                <label class="field"><span data-i18n="export.fpsLabel"></span><select id="fps"></select></label>
+              </div>
 
               <div class="tipped"><h3 data-i18n="caption.heading"></h3><button type="button" class="tip" data-i18n-tip="tip.captions"></button></div>
               <ul id="captions"></ul>
@@ -120,6 +136,7 @@
             </div>
             <div id="done" hidden>
               <a class="button" id="download" data-i18n="export.download"></a>
+              <button type="button" class="button quiet" id="share" data-i18n="export.share" hidden></button>
               <p class="hint" id="exportInfo"></p>
             </div>
           </section>
@@ -139,7 +156,10 @@
           <span data-i18n="credit.short"></span>
           <a href="https://magictimeline.vercel.app/">Magic Timeline</a>
           <span data-i18n="credit.by"></span>
-          <a href="https://www.instagram.com/firefish_46/">@firefish_46</a>
+          <a href="https://www.instagram.com/firefish_46/">@firefish_46</a><br />
+          <span data-i18n="credit.moreShort"></span>
+          <a href="https://github.com/mahlernim/google-timeline-visualizer">Google Timeline Visualizer</a>
+          <span data-i18n="credit.by"></span> mahlernim
         </p>
         <p class="error" id="mapError" role="alert" hidden><span id="mapErrorText"></span> <button type="button" class="link" id="retry" data-i18n="retry"></button></p>
       </section>
@@ -240,6 +260,9 @@
           <a href="https://magictimeline.vercel.app/">Magic Timeline</a>
           <span data-i18n="credit.by"></span>
           <a href="https://www.instagram.com/firefish_46/">@firefish_46</a>.
+          <span data-i18n="credit.more"></span>
+          <a href="https://github.com/mahlernim/google-timeline-visualizer">Google Timeline Visualizer</a>
+          <span data-i18n="credit.by"></span> <a href="https://github.com/mahlernim">mahlernim</a>.
           <span data-i18n="credit.thanks"></span>
         </p>
         <p class="hint">

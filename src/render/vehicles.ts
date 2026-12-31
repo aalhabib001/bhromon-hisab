@@ -23,6 +23,9 @@ const ICONS: Record<Vehicle, string> = {
 const SIDE_VIEW: Vehicle[] = ['motorbike', 'car', 'bicycle'];
 const BADGE_RADIUS = 38;
 
+/** The vehicle's shape in a 24 × 24 square. */
+export const vehicleIcon = (vehicle: Vehicle) => new Path2D(ICONS[vehicle]);
+
 /** The latest choice that covers all of these days. */
 export const pickFor = (choices: VehicleChoice[], days: Days): VehiclePick =>
   choices.findLast((c) => c.from <= days.from && c.to >= days.to)?.pick ?? 'recorded';
@@ -59,6 +62,6 @@ export function drawVehicle(ctx: CanvasRenderingContext2D, vehicle: Vehicle, col
   ctx.scale(scale, scale);
   ctx.translate(-ICON_SIZE / 2, -ICON_SIZE / 2);
   ctx.fillStyle = '#10231c';
-  ctx.fill(new Path2D(ICONS[vehicle]));
+  ctx.fill(vehicleIcon(vehicle));
   ctx.restore();
 }

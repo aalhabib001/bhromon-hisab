@@ -10,7 +10,9 @@ import { formatDay, formatDayRange, formatNumber, t as text } from '../i18n';
 import { type Caption, captionWindow } from './captions';
 import { SITE } from '../site';
 import { type Label, LABEL_LIFT } from './labels';
-import { drawVehicle, vehicleAt, type VehicleChoice } from './vehicles';
+import { kmByVehicle } from './recap';
+import type { Vehicle } from '../timeline/vehicle';
+import { drawVehicle, vehicleAt, type VehicleChoice, vehicleIcon } from './vehicles';
 
 export interface Look {
   title: string;
@@ -25,6 +27,8 @@ export interface Look {
   /** Show a vehicle instead of the dot on trips. */
   vehicles: boolean;
   vehicleChoices: VehicleChoice[];
+  /** End with a card of countries and distance per vehicle. */
+  recap: boolean;
 }
 
 const FONT = 'Montserrat, "Noto Sans", "Noto Sans Bengali", sans-serif';
@@ -48,6 +52,7 @@ const MANY_LEGS = 160;
 
 const CAPTION_WIDTH = 900;
 const CAPTION_FADE_SECONDS = 0.35;
+const RECAP = { width: 980, vehicles: 4 };
 
 type Rgb = [number, number, number];
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
@@ -125,6 +130,9 @@ function wrap(ctx: CanvasRenderingContext2D, line: string): string[] {
 /** Draws the film. Any moment can be drawn on its own, in any order. */
 export class Renderer {
   labels: Label[] = [];
+  /** For the closing card. */
+  countries: string[] = [];
+  private rides?: { choices: VehicleChoice[]; km: [Vehicle, number][] };
   private readonly shade: HTMLCanvasElement;
   private readonly format: Format;
   private readonly halos = new Map<string, HTMLCanvasElement>();
@@ -152,7 +160,10 @@ export class Renderer {
     const { camera, frames, travelEnd } = this.film;
     const { width, height } = this.format;
     const frame = clamp(Math.round(t * FPS), 0, frames - 1);
-    const view = { x: camera.x[frame], y: camera.y[frame], scale: camera.scale[frame] };
+    const step = clamp(t * FPS, 0, frames - 1);
+    const next = Math.ceil(step);
+    const between = (path: ArrayLike<number>) => path[Math.floor(step)] + (path[next] - path[Math.floor(step)]) * (step % 1);
+    const view = { x: between(camera.x), y: between(camera.y), scale: between(camera.scale) };
     const ending = smooth((t - travelEnd) / 1.4);
 
     ctx.setTransform(zoom, 0, 0, zoom, 0, 0);
@@ -177,6 +188,7 @@ export class Renderer {
     if (this.look.placeNames) this.drawLabels(ctx, t, frame, view);
     this.drawTitles(ctx, t, ending);
     this.drawTripCounter(ctx, t);
+    if (this.look.recap) this.drawRecap(ctx, clamp(ending * 2 - 1, 0, 1));
     for (const caption of this.look.captions) this.drawCaption(ctx, caption, t);
     this.drawCredits(ctx);
 
@@ -363,11 +375,69 @@ export class Renderer {
     // A text shown to the very end must not fade out on the last frame.
     const fadeOut = shown.end === this.film.duration ? 1 : (shown.end - t) / CAPTION_FADE_SECONDS;
     const alpha = clamp(Math.min((t - shown.start) / CAPTION_FADE_SECONDS, fadeOut), 0, 1);
-    ctx.font = `700 ${size}px ${FONT}`;
-    const lines = caption.text.split('\n').flatMap((line) => wrap(ctx, line));
+    const lines = this.captionLines(ctx, caption);
     const lineHeight = size * 1.25;
     const top = caption.place !== 'bottom' ? y : y - (lines.length - 1) * lineHeight;
     lines.forEach((line, i) => this.write(ctx, line, this.format.width / 2, top + i * lineHeight, { size, weight: 700, alpha }));
+  }
+
+  private captionLines(ctx: CanvasRenderingContext2D, { text: value, place }: Caption): string[] {
+    ctx.font = `700 ${this.format.captions[place].size}px ${FONT}`;
+    return value.split('\n').flatMap((line) => wrap(ctx, line));
+  }
+
+  /** Countries and distance per vehicle, above any text that stands at the bottom during the ending. */
+  private drawRecap(ctx: CanvasRenderingContext2D, alpha: number): void {
+    if (alpha <= 0.01) return;
+    const { film, countries, look, format } = this;
+    if (this.rides?.choices !== look.vehicleChoices) this.rides = { choices: look.vehicleChoices, km: kmByVehicle(film.fixes, look.vehicleChoices) };
+    const rides = this.rides.km.slice(0, RECAP.vehicles);
+    if (!countries.length && !rides.length) return;
+
+    const { size } = format.recap;
+    const { bottom } = format.captions;
+    const below = look.captions
+      .filter((c) => c.place === 'bottom' && c.text && captionWindow(film, c.when)?.end === film.duration)
+      .reduce((n, c) => Math.max(n, this.captionLines(ctx, c).length), 0);
+    ctx.font = `500 ${size * 0.8}px ${FONT}`;
+    const names = countries.length > 1 ? wrap(ctx, countries.join(', ')) : [];
+    const heading = countries.length ? size * 1.5 : 0;
+    const height = size * 1.5 + heading + names.length * size * 1.1 + (rides.length ? size * 2.1 : 0);
+    const top = (below ? bottom.y - below * bottom.size * 1.25 : format.recap.y) - height;
+    const middle = format.width / 2;
+
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = css([6, 20, 30], 0.9);
+    ctx.beginPath();
+    ctx.roundRect(middle - RECAP.width / 2, top, RECAP.width, height, size * 0.8);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    let y = top + size * 1.75;
+    if (countries.length) {
+      const line = countries.length === 1 ? countries[0] : text('video.countries', { count: countries.length });
+      this.write(ctx, line, middle, y, { size: size * 1.15, weight: 700, alpha });
+      y += size * 1.4;
+    }
+    for (const name of names) {
+      this.write(ctx, name, middle, y, { size: size * 0.8, weight: 500, alpha: 0.9 * alpha });
+      y += size * 1.1;
+    }
+    const column = (RECAP.width - size) / rides.length;
+    rides.forEach(([vehicle, km], i) => {
+      const x = middle + (i - (rides.length - 1) / 2) * column;
+      const icon = size * 1.2;
+      const label = this.distance(km, 0);
+      ctx.font = `700 ${size * 0.8}px ${FONT}`;
+      const width = icon + size * 0.3 + ctx.measureText(label).width;
+      ctx.save();
+      ctx.translate(x - width / 2, y + size * 0.3 - icon * 0.76);
+      ctx.scale(icon / 24, icon / 24);
+      ctx.fillStyle = css([255, 255, 255], alpha);
+      ctx.fill(vehicleIcon(vehicle));
+      ctx.restore();
+      this.write(ctx, label, x + width / 2 - (width - icon - size * 0.3) / 2, y + size * 0.3, { size: size * 0.8, weight: 700, alpha });
+    });
   }
 
   private drawCredits(ctx: CanvasRenderingContext2D): void {

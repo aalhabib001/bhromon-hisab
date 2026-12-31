@@ -7,7 +7,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export default defineConfig({
   plugins: [
     {
-      // Search engines and link previews read the page before its scripts run, so the English texts are built in.
+      // Search engines and link previews read the page before its scripts run, so the texts are built in.
       name: 'static-texts',
       transformIndexHtml: (html) => html.replace(/(data-i18n="([^"]+)"[^>]*>)(?=<\/)/g, (_, tag: string, key: string) => tag + escapeHtml(texts[key])),
     },

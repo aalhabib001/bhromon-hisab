@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { distanceKm } from '../src/geo';
 import { readJournal } from '../src/timeline/parse';
 
 const path = (...points: [time: string, point: string][]) => ({
@@ -37,6 +38,28 @@ describe('reading a Timeline export', () => {
       { locations: [record('2020-01-01T10:00:00Z', 237000000)] },
     ]);
     expect(fixes.map((f) => f.day)).toEqual(['2020-01-01', '2020-02-01']);
+  });
+
+  it('counts a journey once when it is recorded both as an activity and as a path', () => {
+    const { fixes } = readJournal([
+      {
+        semanticSegments: [
+          {
+            startTime: '2026-03-02T10:00:00+06:00',
+            endTime: '2026-03-02T13:00:00+06:00',
+            activity: { start: { latLng: '23.00°, 90.00°' }, end: { latLng: '26.00°, 90.00°' }, topCandidate: { type: 'IN_TRAIN' } },
+          },
+          path(
+            ['2026-03-02T10:05:00+06:00', '23.10°, 90.00°'],
+            ['2026-03-02T11:30:00+06:00', '24.50°, 90.00°'],
+            ['2026-03-02T12:55:00+06:00', '25.90°, 90.00°'],
+          ),
+        ],
+      },
+    ]);
+    const km = fixes.reduce((sum, f, i) => sum + (i ? distanceKm(fixes[i - 1], f) : 0), 0);
+    expect(km).toBeCloseTo(distanceKm(fixes[0], fixes[fixes.length - 1]), 3);
+    expect(km).toBeGreaterThan(300);
   });
 
   it('drops a GPS spike that jumps away and straight back', () => {

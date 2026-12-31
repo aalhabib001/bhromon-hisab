@@ -1,6 +1,6 @@
 # safar.habib.com.bd (ভ্রমণ হিসাব)
 
-Turns a Google Maps Timeline export into a travel video (upright, square or wide MP4, 30 fps). Everything
+Turns a Google Maps Timeline export into a travel video (upright, square or wide MP4, 720p or 1080p, 30 or 60 fps). Everything
 runs in the browser: the Timeline file is not uploaded. Satellite tiles and place names are downloaded
 for the areas in the video, so EOX and OpenFreeMap can see which areas were requested.
 
@@ -25,12 +25,14 @@ npm run build   # static site in dist/
 
 The idea and the look come from [Magic Timeline](https://magictimeline.vercel.app/) by
 [@firefish_46](https://www.instagram.com/firefish_46/). The code here is written separately.
+Ideas for features, such as the summary at the end, come from the users of
+[Google Timeline Visualizer](https://github.com/mahlernim/google-timeline-visualizer) by mahlernim.
 
 The credits at the bottom of the video are required by the map licences:
 [Sentinel-2 cloudless](https://cloudless.eox.at) by EOX (2016 edition, CC BY 4.0) and
 [OpenStreetMap](https://www.openstreetmap.org/copyright) through OpenMapTiles and OpenFreeMap.
 
-The map behind the page is `public/world.svg`, drawn from Natural Earth data by `scripts/make-world.mjs`.
+The map behind the page is `src/world.svg`, drawn from Natural Earth data by `scripts/make-world.mjs`.
 Vehicle icons: [Material Design Icons](https://pictogrammers.com/library/mdi/), Apache 2.0.
 
 ## Deploy

@@ -11,10 +11,8 @@ export interface Place extends LatLon {
 }
 
 /** Zoom 8 tiles hold the cities and towns, zoom 12 tiles the smaller places. */
-const LEVELS = [
-  { z: 8, max: 30 },
-  { z: 12, max: 60 },
-];
+const TOWNS = { z: 8, max: 30 };
+const SMALL_PLACES_ZOOM = 12;
 
 async function placesIn(key: string): Promise<Place[]> {
   const [z, x, y] = key.split('/').map(Number);
@@ -52,10 +50,11 @@ function tilesAlong(film: Film, z: number, max: number): string[] {
 /**
  * Loads the place names around the film's routes.
  *
+ * @param smallPlaceTiles most tiles with suburbs and villages to load
  * @throws when any tile fails; a later call retries only the failed ones
  */
-export async function loadPlaces(film: Film): Promise<Place[]> {
-  const keys = LEVELS.flatMap(({ z, max }) => tilesAlong(film, z, max));
+export async function loadPlaces(film: Film, smallPlaceTiles: number): Promise<Place[]> {
+  const keys = [...tilesAlong(film, TOWNS.z, TOWNS.max), ...tilesAlong(film, SMALL_PLACES_ZOOM, smallPlaceTiles)];
   const lists = await Promise.all(keys.map(placesIn));
   // A town appears in the tiles of both zoom levels.
   const unique = new Map(lists.flat().map((p) => [`${p.name}/${p.lat.toFixed(1)}/${p.lon.toFixed(1)}`, p]));

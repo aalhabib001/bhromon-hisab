@@ -84,7 +84,7 @@ export function planCamera(legs: Leg[], frames: number, travelEnd: number, forma
     growBox(all, box.x1, box.y1);
   }
   const minScale = MIN_GROUND_METRES_PER_PIXEL * mercatorStretch(latitudeAt((all.y0 + all.y1) / 2));
-  const overview = fit(format, all, 1.03, minScale);
+  const overview = fit({ ...format, stage: format.overview }, all, 1.03, minScale);
 
   const featured = legs.filter((l) => l.featured);
   const everyday = legs.filter((l) => !l.featured);

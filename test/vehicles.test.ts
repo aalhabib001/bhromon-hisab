@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeLeg, projectFixes } from '../src/film/leg';
+import { kmByVehicle } from '../src/render/recap';
 import { vehicleAt } from '../src/render/vehicles';
 import { readJournal } from '../src/timeline/parse';
 
@@ -37,5 +38,19 @@ describe('the vehicle on a trip', () => {
 
   it('is only a dot when the user switched it off', () => {
     expect(vehicleAt(leg, flight, [{ ...day, pick: 'dot' }])).toBeNull();
+  });
+
+  it('adds up the distance per vehicle, with the picked one on land only', () => {
+    const km = Object.fromEntries(kmByVehicle(fixes, [{ ...day, pick: 'motorbike' }]));
+    expect(Object.keys(km)).toEqual(['plane', 'motorbike']);
+    const recorded = Object.fromEntries(kmByVehicle(fixes, []));
+    expect(km.plane).toBe(recorded.plane);
+    expect(km.motorbike).toBeCloseTo(recorded.motorbike + recorded.bus);
+  });
+
+  it('counts a picked vehicle when the recording has none', () => {
+    const unknown = fixes.map((f) => ({ ...f, vehicle: null }));
+    expect(kmByVehicle(unknown, [])).toEqual([]);
+    expect(kmByVehicle(unknown, [{ ...day, pick: 'motorbike' }]).map(([v]) => v)).toEqual(['motorbike']);
   });
 });
