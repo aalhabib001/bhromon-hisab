@@ -426,17 +426,17 @@ a:not(.button) {
 }
 
 /* Looks like a button, so the default triangle goes. */
-#advanced > summary {
+summary.button {
   list-style: none;
 }
 
 /* Safari draws the triangle this way. */
-#advanced > summary::-webkit-details-marker {
+summary.button::-webkit-details-marker {
   display: none;
 }
 
 /* Filled while the settings below it are open. */
-#advanced[open] > summary {
+[open] > summary.button {
   background: var(--ink);
   color: var(--on-light);
 }

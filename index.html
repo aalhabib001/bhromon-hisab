@@ -75,9 +75,13 @@
 
           <section class="stop">
             <div class="tipped"><h2 data-i18n="parts.heading"></h2><button type="button" class="tip" data-i18n-tip="tip.trips"></button></div>
-            <p class="hint" data-i18n="parts.hint"></p>
-            <ul id="scenes"></ul>
-            <button type="button" class="link" id="allTrips"></button>
+            <p class="hint" data-i18n="parts.intro"></p>
+            <details id="trips">
+              <summary class="button quiet" data-i18n="parts.open"></summary>
+              <p class="hint" data-i18n="parts.hint"></p>
+              <ul id="scenes"></ul>
+              <button type="button" class="link" id="allTrips"></button>
+            </details>
           </section>
 
           <section class="stop">

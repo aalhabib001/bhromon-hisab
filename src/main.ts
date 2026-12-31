@@ -224,6 +224,8 @@ function addDates(): void {
   if (!from || !to || from > to) return setText('partError', t('error.partOrder'));
   if (!current?.film.fixes.some((f) => f.day >= from && f.day <= to)) return setText('partError', t('error.partEmpty'));
   if (!tripEditor.add({ from, to })) setText('partError', t('error.partOverlap'));
+  // The new dates, or the ones they overlap, are in the trip list, which may still be closed.
+  byId<HTMLDetailsElement>('trips').open = true;
 }
 
 /**
