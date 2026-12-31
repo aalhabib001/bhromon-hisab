@@ -36,7 +36,7 @@ Vehicle icons: [Material Design Icons](https://pictogrammers.com/library/mdi/), 
 ## Deploy
 
 `npm run deploy` builds the site and puts it on Cloudflare Workers at the address in `wrangler.jsonc`. Security headers are in `public/_headers`; a new map service must be added there too.
-Visits are counted when `VITE_ANALYTICS_TOKEN` is set in `.env.production`.
+Cloudflare Web Analytics is switched on for the domain, and Cloudflare adds its script to the page. On another host, remove `privacy.visits` from the page.
 
 ## Licence
 

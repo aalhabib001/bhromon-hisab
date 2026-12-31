@@ -1,6 +1,6 @@
-# connect-src is the full list of servers the page can send requests to: the two map services and the visit counter.
+# connect-src is the full list of servers the page can send requests to: this site, which also receives Cloudflare's visit counts, and the two map services.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://tiles.maps.eox.at https://tiles.openfreemap.org https://cloudflareinsights.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://tiles.maps.eox.at https://tiles.openfreemap.org; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000
