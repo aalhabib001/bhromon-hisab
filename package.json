@@ -1,0 +1,32 @@
+{
+  "name": "timeline-video",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-bangla": "^6.0.0",
+    "@fontsource/montserrat": "^6.0.2",
+    "@mapbox/vector-tile": "^3.0.0",
+    "@mdi/js": "^7.4.47",
+    "d3-geo": "^3.1.2",
+    "mediabunny": "^1.66.8",
+    "pbf": "^5.2.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

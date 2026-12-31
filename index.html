@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="page.title"></title>
+    <meta name="description" content="Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded." />
+    <link rel="canonical" href="https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/" />
+    <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0d3d54" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/" />
+    <meta property="og:site_name" content="ভ্রমণ হিসাব" />
+    <meta property="og:title" content="Turn your Google Timeline into a travel video" />
+    <meta property="og:description" content="Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded." />
+    <meta property="og:image" content="https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A phone with a travel video: glowing routes on a satellite map" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ভ্রমণ হিসাব", "alternateName": "Bhromon Hisab", "url": "https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/", "description": "Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "image": "https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "aalhabib001", "url": "https://www.facebook.com/aalhabib001"}}</script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <img src="/icon.svg" alt="" width="44" height="44" />
+      <strong class="name" lang="bn">ভ্রমণ.হিসাব.বাংলা</strong>
+      <span class="hint">Bhromon Hisab</span>
+    </header>
+    <main>
+      <div class="panel">
+        <h1 data-i18n="intro.heading"></h1>
+        <p class="lead" data-i18n="intro.text"></p>
+
+        <section class="stop file" id="start">
+          <div class="tipped"><h2 data-i18n="step.file"></h2><button type="button" class="tip" data-i18n-tip="tip.file"></button></div>
+          <input id="file" type="file" accept=".json,application/json" multiple />
+          <label for="file" class="button" id="fileLabel" data-i18n="file.choose"></label>
+          <p class="hint" id="fileNote" data-i18n="file.drop"></p>
+          <p class="error" id="fileError" role="alert"></p>
+          <a href="#export-file" data-i18n="file.how"></a>
+          <p class="promise"><strong data-i18n="promise.title"></strong> <span data-i18n="promise.text"></span> <a href="#privacy" data-i18n="promise.more"></a></p>
+        </section>
+
+        <form id="settings" hidden>
+          <section class="stop">
+            <h2 data-i18n="step.video"></h2>
+            <div class="pair">
+              <label class="field"><span data-i18n="settings.title"></span><input id="title" maxlength="40" autocomplete="off" /></label>
+              <label class="field"><span data-i18n="settings.maker"></span><input id="maker" maxlength="50" autocomplete="off" data-i18n-hint="settings.makerHint" /></label>
+            </div>
+            <div class="pair">
+              <label class="field"><span data-i18n="settings.dates"></span><select id="range"></select></label>
+              <label class="field"><span data-i18n="style.format"></span><select id="format"></select></label>
+            </div>
+            <div class="pair" id="customDates" hidden>
+              <label class="field"><span data-i18n="settings.from"></span><input id="from" type="date" required /></label>
+              <label class="field"><span data-i18n="settings.to"></span><input id="to" type="date" required /></label>
+            </div>
+            <div class="tipped"><label class="check"><input id="hide" type="checkbox" checked /><span><span data-i18n="settings.hide"></span></span></label><button type="button" class="tip" data-i18n-tip="tip.hide"></button></div>
+          </section>
+
+          <section class="stop">
+            <div class="tipped"><h2 data-i18n="parts.heading"></h2><button type="button" class="tip" data-i18n-tip="tip.trips"></button></div>
+            <p class="hint" data-i18n="parts.hint"></p>
+            <ul id="scenes"></ul>
+            <button type="button" class="link" id="allTrips"></button>
+          </section>
+
+          <section class="stop">
+            <details id="advanced">
+              <summary class="button quiet" data-i18n="step.advanced"></summary>
+
+              <div class="tipped"><h3 data-i18n="style.heading"></h3><button type="button" class="tip" data-i18n-tip="tip.look"></button></div>
+              <div class="pair">
+                <label class="field"><span data-i18n="style.map"></span><select id="mapStyle"></select></label>
+                <label class="field"><span data-i18n="style.colours"></span><select id="palette"></select></label>
+                <label class="field" id="oneColour" hidden><span data-i18n="style.colour"></span><input id="colour" type="color" value="#ffd93b" /></label>
+              </div>
+              <label class="check"><input id="names" type="checkbox" checked /><span data-i18n="settings.names"></span></label>
+              <div class="tipped"><label class="check"><input id="borders" type="checkbox" checked /><span data-i18n="settings.borders"></span></label><button type="button" class="tip" data-i18n-tip="tip.borders"></button></div>
+              <div class="tipped"><label class="check"><input id="vehicles" type="checkbox" checked /><span data-i18n="settings.vehicles"></span></label><button type="button" class="tip" data-i18n-tip="tip.vehicles"></button></div>
+              <label class="check"><input id="miles" type="checkbox" /><span data-i18n="settings.miles"></span></label>
+
+              <div class="tipped"><h3 data-i18n="caption.heading"></h3><button type="button" class="tip" data-i18n-tip="tip.captions"></button></div>
+              <ul id="captions"></ul>
+              <button type="button" class="button quiet" id="addCaption" data-i18n="caption.add"></button>
+
+              <div class="tipped"><h3 data-i18n="parts.add"></h3><button type="button" class="tip" data-i18n-tip="tip.dates"></button></div>
+              <div class="pair">
+                <label class="field"><span data-i18n="settings.from"></span><input id="partFrom" type="date" /></label>
+                <label class="field"><span data-i18n="settings.to"></span><input id="partTo" type="date" /></label>
+              </div>
+              <button type="button" class="button quiet" id="addPart" data-i18n="parts.addButton"></button>
+              <p class="error" id="partError" role="alert"></p>
+
+              <div class="tipped"><h3 data-i18n="settings.pace"></h3><button type="button" class="tip" data-i18n-tip="tip.pace"></button></div>
+              <label class="field"><span data-i18n="settings.length"></span><select id="seconds"></select></label>
+              <button type="button" class="link" id="resetSettings" data-i18n="settings.reset"></button>
+            </details>
+          </section>
+
+          <section class="stop last">
+            <h2 id="filmLength"></h2>
+            <div class="tipped fit">
+              <label class="check"><input id="fit" type="checkbox" /><span data-i18n="fit.label"></span></label>
+              <select id="limit" data-i18n-label="fit.limit"></select>
+              <button type="button" class="tip" data-i18n-tip="tip.fit"></button>
+            </div>
+            <p class="hint" id="shrunk" hidden></p>
+            <p class="error" id="settingsError" role="alert"></p>
+            <button class="button" id="make" data-i18n="export.make"></button>
+            <div id="working" hidden>
+              <progress id="exportBar"></progress>
+              <p><span id="exportText" role="status"></span> <button type="button" class="link" id="cancel" data-i18n="export.cancel"></button></p>
+            </div>
+            <div id="done" hidden>
+              <a class="button" id="download" data-i18n="export.download"></a>
+              <p class="hint" id="exportInfo"></p>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <section class="player" data-i18n-label="player.label">
+        <canvas id="canvas"></canvas>
+        <div class="transport">
+          <button type="button" class="button quiet" id="play"></button>
+          <input id="seek" type="range" min="0" max="1" step="0.001" value="0" data-i18n-label="player.position" />
+          <output id="clock"></output>
+        </div>
+        <div id="loading" role="status" hidden><span id="loadText"></span><progress id="loadBar"></progress></div>
+        <p class="hint" id="sampleNote" data-i18n="player.sample"></p>
+        <p class="hint">
+          <span data-i18n="credit.short"></span>
+          <a href="https://magictimeline.vercel.app/">Magic Timeline</a>
+          <span data-i18n="credit.by"></span>
+          <a href="https://www.instagram.com/firefish_46/">@firefish_46</a>
+        </p>
+        <p class="error" id="mapError" role="alert" hidden><span id="mapErrorText"></span> <button type="button" class="link" id="retry" data-i18n="retry"></button></p>
+      </section>
+    </main>
+
+    <div class="about">
+      <section id="export-file" class="wide">
+        <h2 data-i18n="how.heading"></h2>
+        <p data-i18n="how.text"></p>
+        <fieldset class="tabs">
+          <legend data-i18n="how.phone"></legend>
+          <label><input type="radio" name="phone" id="android" checked /><span>Android</span></label>
+          <label><input type="radio" name="phone" id="iphone" /><span>iPhone</span></label>
+        </fieldset>
+        <ol class="guide" id="androidSteps"></ol>
+        <ol class="guide" id="iphoneSteps"></ol>
+        <p><a class="button" href="#start" data-i18n="how.done"></a></p>
+        <p class="hint" data-i18n="how.older"></p>
+
+        <h3 data-i18n="help.heading"></h3>
+        <div class="help">
+          <details>
+            <summary data-i18n="help.missing"></summary>
+            <p data-i18n="help.missingAnswer"></p>
+          </details>
+          <details>
+            <summary data-i18n="help.empty"></summary>
+            <p data-i18n="help.emptyAnswer"></p>
+          </details>
+          <details>
+            <summary data-i18n="help.newPhone"></summary>
+            <p data-i18n="help.newPhoneAnswer"></p>
+          </details>
+          <details>
+            <summary data-i18n="help.months"></summary>
+            <p data-i18n="help.monthsAnswer"></p>
+          </details>
+          <details>
+            <summary data-i18n="help.zero"></summary>
+            <p data-i18n="help.zeroAnswer"></p>
+          </details>
+          <details>
+            <summary data-i18n="help.computer"></summary>
+            <p data-i18n="help.computerAnswer"></p>
+          </details>
+        </div>
+      </section>
+      <section class="wide">
+        <h2 data-i18n="faq.heading"></h2>
+        <div class="faq">
+          <div>
+            <h3 data-i18n="faq.free"></h3>
+            <p data-i18n="faq.freeAnswer"></p>
+          </div>
+          <div>
+            <h3 data-i18n="faq.year"></h3>
+            <p data-i18n="faq.yearAnswer"></p>
+          </div>
+          <div>
+            <h3 data-i18n="faq.long"></h3>
+            <p data-i18n="faq.longAnswer"></p>
+          </div>
+          <div>
+            <h3 data-i18n="faq.browser"></h3>
+            <p data-i18n="faq.browserAnswer"></p>
+          </div>
+        </div>
+      </section>
+      <section id="privacy">
+        <h2 data-i18n="privacy.heading"></h2>
+        <p data-i18n="privacy.file"></p>
+        <p data-i18n="privacy.map"></p>
+        <p id="visits" data-i18n="privacy.visits" hidden></p>
+      </section>
+      <section>
+        <h2 data-i18n="open.heading"></h2>
+        <p data-i18n="open.text"></p>
+        <p><a id="sourceLink" data-i18n="open.link"></a></p>
+      </section>
+      <footer>
+        <p><span data-i18n="credit.author"></span> <a id="authorLink"></a>.</p>
+        <p>
+          <span data-i18n="credit.idea"></span>
+          <a href="https://magictimeline.vercel.app/">Magic Timeline</a>
+          <span data-i18n="credit.by"></span>
+          <a href="https://www.instagram.com/firefish_46/">@firefish_46</a>.
+          <span data-i18n="credit.thanks"></span>
+        </p>
+        <p class="hint">
+          <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a>, EOX IT Services GmbH, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://openmaptiles.org">OpenMapTiles</a>, <a href="https://openfreemap.org">OpenFreeMap</a>.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

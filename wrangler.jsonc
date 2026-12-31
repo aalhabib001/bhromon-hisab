@@ -1,0 +1,11 @@
+// Cloudflare Workers Static Assets: serves the Vite build in ./dist, without any server code.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bhromon-hisab",
+  "compatibility_date": "2026-12-01",
+  // One address only: ভ্রমণ.হিসাব.বাংলা
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc", "custom_domain": true }],
+  "assets": { "directory": "./dist" }
+}

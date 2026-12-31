@@ -1,0 +1,713 @@
+/* The palette, taken from a blue atlas at night: sea, a route line and a bus-yellow for actions. */
+:root {
+  --sea: #0d3d54;
+  --deep: #0a3044;
+  --surface: #ffffff;
+  --ink: #f1f8fa;
+  --on-light: #12263a;
+  --muted: #a9c8d6;
+  --phone-top: #e3edf1;
+  --phone-bottom: #f6f9fa;
+  --phone-icon: #56758a;
+  --phone-button: #1f6feb;
+  --line: #3f7690;
+  --route: #ff5d9e;
+  --action: #ffc83d;
+  accent-color: var(--route);
+  color-scheme: dark;
+}
+
+/* Predictable sizes for padded inputs and buttons. */
+* {
+  box-sizing: border-box;
+}
+
+/* `display` on a class would otherwise show hidden elements. */
+[hidden] {
+  display: none !important;
+}
+
+/* One family for both scripts, so Bangla and Latin match. */
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--ink);
+  font: 450 17px/1.5 'Anek Bangla Variable', sans-serif;
+}
+
+/* The atlas stays put behind the page while it scrolls, so its edge never shows. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/world.svg') center / cover;
+}
+
+/* Header, tool and reading text share the same edges. */
+header,
+main,
+.about {
+  max-width: 1120px;
+  margin: auto;
+  padding: 0 24px;
+}
+
+/* Name and its Latin spelling on one line. */
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-top: 24px;
+}
+
+/* The name is the site's address. */
+.name {
+  color: var(--action);
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* Controls beside the preview, stacked when there is no room for both. */
+main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px 72px;
+  padding-block: 28px 64px;
+}
+
+/* Takes the space the preview leaves. */
+.panel {
+  flex: 1 1 340px;
+  max-width: 540px;
+}
+
+/* Wide letters, like the lettering on a long-distance bus. */
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(34px, 5vw, 54px);
+  font-stretch: 118%;
+  font-weight: 750;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+/* Names a stop on the route. */
+h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Names a group within a stop. */
+h3 {
+  margin: 28px 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* Introduces the tool before the first stop. */
+.lead {
+  margin: 0 0 32px;
+  max-width: 46ch;
+  font-size: 19px;
+}
+
+/* The steps are stops along one route line. */
+.stop {
+  position: relative;
+  padding: 0 0 40px 34px;
+  border-left: 4px solid var(--route);
+}
+
+/* The stop itself, drawn like the dot in the video. */
+.stop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -13px;
+  width: 22px;
+  height: 22px;
+  border: 5px solid var(--route);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* The route ends here. */
+.stop.last {
+  border-color: transparent;
+}
+
+/* Before a file is opened the first stop is also the last one. */
+.panel:has(#settings[hidden]) .stop.file {
+  border-color: transparent;
+}
+
+/* Opening a file extends the route to the next stops. */
+@media (prefers-reduced-motion: no-preference) {
+  #settings {
+    animation: extend 0.7s ease-out;
+  }
+}
+@keyframes extend {
+  from {
+    clip-path: inset(0 0 100% -20px);
+  }
+  to {
+    clip-path: inset(0 0 0 -20px);
+  }
+}
+
+/* Shows that letting go here opens the file. */
+.file.over::before {
+  background: var(--action);
+  transform: scale(1.5);
+}
+
+/* The label acts as the button; the input stays reachable by keyboard. */
+#file {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The action that moves the user to the next stop. */
+.button {
+  display: inline-block;
+  padding: 11px 22px;
+  border: 2px solid var(--action);
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--on-light);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Optional actions must not compete with the main one. */
+.button.quiet {
+  border-color: var(--muted);
+  background: var(--deep);
+  color: var(--ink);
+}
+
+/* The film cannot be made while its settings are wrong. */
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* The file input is invisible, so its label shows the focus. */
+:focus-visible,
+#file:focus-visible + .button {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* A button that reads as part of the sentence. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Links keep the text colour; the underline marks them. */
+a:not(.button) {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Secondary information. */
+.hint {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* The privacy promise stands out where the user decides to open the file. */
+.promise {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--deep);
+  font-size: 16px;
+}
+
+/* Problems the user has to act on. */
+.error {
+  color: var(--action);
+  font-weight: 600;
+}
+
+/* Empty messages take no space. */
+.error:empty {
+  display: none;
+}
+
+/* Name above its control. */
+.field {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* Text inputs and selects share one shape. */
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--deep);
+  color: inherit;
+  font: inherit;
+  font-weight: 450;
+}
+
+/* Room for two lines, where the other fields have one. */
+.field textarea {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+/* Two short fields on one row. */
+.pair {
+  display: flex;
+  gap: 16px;
+}
+
+/* Checkbox beside its text, aligned to the first line. */
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* The explanation goes below the option's name. */
+.check small {
+  display: block;
+}
+
+/* Trips and texts read as rows of controls, not as bullets. */
+#scenes,
+#captions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Keeps one trip or text apart from the next. */
+#scenes li,
+#captions li {
+  margin-bottom: 20px;
+}
+
+/* The parts of a split trip branch off from the route. */
+#scenes ul {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  border-left: 3px dashed var(--route);
+  list-style: none;
+}
+
+/* The slider's row already has its own space above. */
+#scenes .transport {
+  margin-top: 2px;
+}
+
+/* A trip's options are secondary to its slider. */
+#scenes summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* The options of one trip, side by side. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-top: 6px;
+  font-size: 16px;
+}
+
+/* The vehicle list matches the other fields at a smaller size. */
+.actions select {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--deep);
+  color: inherit;
+  font: inherit;
+}
+
+/* Looks like a button, so the default triangle goes. */
+#advanced > summary {
+  list-style: none;
+}
+
+/* Safari draws the triangle this way. */
+#advanced > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Filled while the settings below it are open. */
+#advanced[open] > summary {
+  background: var(--ink);
+  color: var(--on-light);
+}
+
+/* Progress fills the width it is given. */
+progress {
+  width: 100%;
+}
+
+/* As large as fits beside the controls and within the window. */
+.player {
+  width: min(100%, 480px, calc((100vh - 220px) * var(--aspect)));
+  min-width: 270px;
+}
+
+/* Beside the settings, the preview stays in view while they scroll. */
+@media (min-width: 800px) {
+  .player {
+    position: sticky;
+    top: 24px;
+    align-self: flex-start;
+  }
+}
+
+/* On a phone the preview comes right after the file, before the long list of settings. */
+@media (max-width: 799px) {
+  main {
+    flex-flow: column nowrap;
+    gap: 0;
+  }
+  .panel {
+    display: contents;
+  }
+  .player {
+    align-self: center;
+    margin-bottom: 40px;
+  }
+  #settings {
+    order: 1;
+  }
+}
+
+/* The video's own shape, with the corners of a phone. */
+canvas {
+  display: block;
+  width: 100%;
+  border-radius: 24px;
+  box-shadow: 0 0 0 8px var(--deep), 0 24px 70px rgb(0 0 0 / 0.45);
+}
+
+/* A control, its slider and its value in one row. */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* The slider takes what the rest of the row leaves. */
+.transport input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Digits of equal width keep the sliders from shifting. */
+output {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Reading text below the tool, in two columns where they fit. */
+.about {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px 72px;
+  padding-block: 40px 48px;
+}
+
+/* The picture guide needs the whole width. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* Short answers side by side, so the questions can be scanned. */
+.faq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0 48px;
+}
+
+/* The thanks and map credits close the page over its full width. */
+footer {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+}
+
+/* A sentence of reading text stays short on the full width. */
+.wide > p {
+  max-width: 70ch;
+}
+
+/* Two choices drawn as one switch; the float keeps the legend on the same line. */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0;
+  padding: 0;
+  border: 0;
+}
+.tabs legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.tabs input {
+  position: absolute;
+  opacity: 0;
+}
+.tabs span {
+  display: block;
+  padding: 8px 22px;
+  border: 2px solid var(--muted);
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs :checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-light);
+}
+.tabs :focus-visible + span {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* Only the chosen phone's steps. */
+#export-file:has(#android:checked) #iphoneSteps,
+#export-file:has(#iphone:checked) #androidSteps {
+  display: none;
+}
+
+/* Each step is a picture with its words beside it. */
+.guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 32px 28px;
+  margin: 0 0 32px;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+.guide li {
+  display: grid;
+  grid-template-columns: 176px 1fr;
+  gap: 16px;
+}
+.guide p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* The order matters, so each step starts with its number. */
+.guide strong {
+  display: block;
+  line-height: 1.3;
+}
+.guide strong::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--on-light);
+}
+
+/* Each picture is the top of a phone with a light screen, as most phones have. */
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 218px;
+  padding: 20px 10px 10px;
+  border: 5px solid var(--deep);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(var(--phone-top), var(--phone-bottom));
+  color: var(--on-light);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* The title of the pictured screen, with its back arrow. */
+.phone b {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+/* A menu row. */
+.phone span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.phone svg {
+  flex: none;
+  width: 20px;
+  fill: var(--phone-icon);
+}
+
+/* The button to tap at the bottom of the pictured screen. */
+.phone em {
+  position: relative;
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--phone-button);
+  color: var(--surface);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* The row to tap, with its finger above the next row. */
+.phone .tap {
+  z-index: 1;
+  outline: 3px solid var(--route);
+  font-weight: 700;
+}
+
+/* The finger points at the thing to tap. */
+.phone .tap svg:last-child,
+.phone em svg {
+  position: absolute;
+  right: -6px;
+  bottom: -14px;
+  width: 30px;
+  fill: var(--on-light);
+  stroke: var(--surface);
+  stroke-width: 1;
+  paint-order: stroke;
+}
+
+/* Problems and answers, two beside each other where they fit. */
+.help {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 10px 28px;
+}
+.help details {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--deep);
+}
+.help summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A heading or option with its "?" beside it; the explanation opens below both. */
+.tipped {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+/* The limit reads as one sentence with its option. */
+.fit {
+  align-items: center;
+  margin-bottom: 14px;
+}
+.fit .check {
+  margin: 0;
+}
+.fit select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--deep);
+  color: inherit;
+  font: inherit;
+}
+
+/* The explanation of a trip's action opens below the row of actions. */
+.actions {
+  position: relative;
+}
+
+/* Small enough not to compete with the heading. */
+.tip {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: help;
+}
+
+/* Shown on hover, on keyboard focus and after a tap. */
+[data-tip]:is(:hover, :focus-visible)::after,
+.tip:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: min(100%, 340px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--on-light);
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.4;
+  text-align: left;
+}

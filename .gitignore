@@ -1,0 +1,9 @@
+node_modules
+dist
+# location history must never be committed
+*.json.local
+Timeline*.json
+location-history*.json
+Records.json
+*.mp4
+.wrangler
