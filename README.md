@@ -37,7 +37,8 @@ Vehicle icons: [Material Design Icons](https://pictogrammers.com/library/mdi/), 
 
 ## Deploy
 
-`npm run deploy` builds the site and puts it on Cloudflare Workers at the address in `wrangler.jsonc`. Security headers are in `public/_headers`; a new map service must be added there too.
+A push to `main` deploys by itself: Cloudflare runs the tests, builds the site and puts it on the addresses in `wrangler.jsonc`.
+`npm run deploy` does the same from this computer, without the tests. Security headers are in `public/_headers`; a new map service must be added there too.
 Cloudflare Web Analytics is switched on for the domain, and Cloudflare adds its script to the page. On another host, remove `privacy.visits` from the page.
 
 ## Licence
