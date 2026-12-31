@@ -7,7 +7,7 @@ import { VEHICLES } from './timeline/vehicle';
 
 /** Trips listed until the user asks for all of them, longest first. */
 const SHORT_LIST = 4;
-const SECONDS = { min: 1, max: 90, step: 0.5, added: 15, perSplitDay: 1.5, alone: 30 };
+const SECONDS = { min: 1, max: 90, step: 0.5, added: 15, perPiece: 1.5, alone: 30 };
 const PICKS: VehiclePick[] = ['recorded', 'dot', ...VEHICLES];
 
 export interface EditedPart extends Part {
@@ -142,8 +142,8 @@ export class TripEditor {
   private split(scene: Scene, part: EditedPart | undefined, pieces: (Days & { country: string | null; days: number })[]): void {
     const trip = part?.trip ?? { from: scene.trip.firstDay, to: scene.trip.lastDay };
     const total = pieces.reduce((n, p) => n + p.days, 0);
-    // An untouched trip gets extra time: split into its short automatic scene, each piece would be a flash.
-    const seconds = part ? part.seconds : Math.max(scene.seconds ?? 0, total * SECONDS.perSplitDay);
+    // An untouched trip gets extra time if its short automatic scene would make the pieces a flash.
+    const seconds = part ? part.seconds : Math.max(scene.seconds ?? 0, pieces.length * SECONDS.perPiece);
     this.replace(part, ...pieces.map(({ from, to, country, days }) => ({ from, to, country, trip, seconds: toStep((seconds * days) / total) })));
   }
 
