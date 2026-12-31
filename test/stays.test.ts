@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeDays, staysIn } from '../src/film/stays';
 import { loadCountries } from '../src/map/countries';
+import { shareSeconds } from '../src/trip-editor';
 
 const fix = (day: string, hour: number, lat: number, lon: number) => ({ t: Date.parse(day) + hour * 3_600_000, day, lat, lon, vehicle: null });
 const DHAKA = [23.8, 90.4] as const;
@@ -39,5 +40,11 @@ describe('splitting a trip', () => {
       { from: '2026-06-01', to: '2026-06-01' },
       { from: '2026-06-02', to: '2026-06-05' },
     ]);
+  });
+
+  it('keeps the time of the trip, unless the pieces would be shorter than the slider allows', () => {
+    expect(shareSeconds(8.5, [2, 1, 9])).toEqual([1.5, 0.5, 6.5]);
+    expect(shareSeconds(20, Array(31).fill(1)).reduce((a, b) => a + b, 0)).toBe(20);
+    expect(shareSeconds(0, [1, 1])).toEqual([0.5, 0.5]);
   });
 });

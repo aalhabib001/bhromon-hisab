@@ -7,7 +7,7 @@ import { VEHICLES } from './timeline/vehicle';
 
 /** Trips listed until the user asks for all of them, longest first. */
 const SHORT_LIST = 4;
-const SECONDS = { min: 1, max: 90, step: 0.5, added: 15, perPiece: 1.5, alone: 30 };
+const SECONDS = { min: 0.5, max: 90, step: 0.5, added: 15, alone: 30 };
 const PICKS: VehiclePick[] = ['recorded', 'dot', ...VEHICLES];
 
 export interface EditedPart extends Part {
@@ -18,6 +18,19 @@ export interface EditedPart extends Part {
 
 const sameDays = (a: Days | null, b: Days | null) => a?.from === b?.from && a?.to === b?.to;
 const toStep = (seconds: number) => Math.max(SECONDS.min, Math.round(seconds / SECONDS.step) * SECONDS.step);
+
+/** Shares a trip's time among its pieces by their days. What rounding takes from one goes to the next, so the total stays. */
+export function shareSeconds(seconds: number, days: number[]): number[] {
+  const perDay = seconds / days.reduce((a, b) => a + b, 0);
+  let left = 0;
+  return days.map((n) => {
+    left += perDay * n;
+    const share = toStep(left);
+    left -= share;
+    return share;
+  });
+}
+
 const formatSeconds = (s: number) => t('parts.seconds', { seconds: formatNumber(s, Number.isInteger(s) ? 0 : 1) });
 
 /** @param tip explains the action on hover and keyboard focus */
@@ -138,13 +151,11 @@ export class TripEditor {
     this.onChange(parts[0]);
   }
 
-  /** Divides a trip into parts that share its time by their number of days. */
+  /** Divides a trip into parts that share its time. Only a trip too short for the slider's minimum gets longer. */
   private split(scene: Scene, part: EditedPart | undefined, pieces: (Days & { country: string | null; days: number })[]): void {
     const trip = part?.trip ?? { from: scene.trip.firstDay, to: scene.trip.lastDay };
-    const total = pieces.reduce((n, p) => n + p.days, 0);
-    // An untouched trip gets extra time if its short automatic scene would make the pieces a flash.
-    const seconds = part ? part.seconds : Math.max(scene.seconds ?? 0, pieces.length * SECONDS.perPiece);
-    this.replace(part, ...pieces.map(({ from, to, country, days }) => ({ from, to, country, trip, seconds: toStep((seconds * days) / total) })));
+    const shares = shareSeconds(scene.seconds ?? 0, pieces.map((p) => p.days));
+    this.replace(part, ...pieces.map(({ from, to, country }, i) => ({ from, to, country, trip, seconds: shares[i] })));
   }
 
   private groupRow(trip: Days, list: HTMLUListElement): HTMLLIElement {
