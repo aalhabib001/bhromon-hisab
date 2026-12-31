@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/sitemap.xml
+Sitemap: https://timeline.habib.com.bd/sitemap.xml

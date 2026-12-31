@@ -10,3 +10,7 @@
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# ভ্রমণ.হিসাব.বাংলা shows the same site; only the main address belongs in search results.
+https://xn--35btdh8l.xn--d6bxcvd.xn--54b7fta0cc/*
+  X-Robots-Tag: noindex
