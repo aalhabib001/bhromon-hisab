@@ -7,17 +7,18 @@ import { findBase, findTrips, type Trip, tripBetween, withoutStretches } from '.
 
 const MASK_RADIUS_KM = 0.8;
 
-/** Days the user gave their own amount of time. */
+/** Days whose time the user set. */
 export interface Part {
   from: string;
   to: string;
-  seconds: number;
+  /** null: these days pass as quickly as everyday ones. */
+  seconds: number | null;
 }
 
 /** A trip as offered to the user, whether or not it got its own time. */
 export interface Scene {
   trip: Trip;
-  /** null: no time left for it, so its days pass as quickly as everyday ones. */
+  /** null: its days pass as quickly as everyday ones, by choice or because no time was left for it. */
   seconds: number | null;
   /** Film time at which it begins, null when it has no scene. */
   start: number | null;

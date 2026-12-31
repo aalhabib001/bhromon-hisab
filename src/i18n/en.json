@@ -46,11 +46,11 @@
   "video.day": "{{days}} day on the move",
   "video.days": "{{days}} days on the move",
   "parts.heading": "Time for each trip",
-  "parts.hint": "Drag to give a trip more time. Open its options to split it by country or day.",
+  "parts.hint": "Drag the slider or type the seconds. Choose Quick to let a trip pass by. Open its options to split it by country or day.",
   "parts.days": "{{days}} days, {{distance}} km",
   "parts.day": "{{days}} day, {{distance}} km",
   "parts.seconds": "{{seconds}} s",
-  "parts.quick": "quick",
+  "parts.quick": "Quick",
   "parts.slider": "Seconds for {{dates}}",
   "parts.reset": "Reset",
   "parts.add": "Time for other dates",
@@ -128,7 +128,7 @@
   "open.text": "The code is free to read, use and change under the MIT licence. Ideas and fixes are welcome.",
   "open.link": "See the code on GitHub",
   "tip.file": "The file Google Maps makes when you export your Timeline. It stays on this device.",
-  "tip.trips": "Trips far from home, found in your file. The number is how many seconds each one lasts. “Quick” means it passes as fast as normal days.",
+  "tip.trips": "Trips far from home, found in your file. The number is how many seconds each one lasts. A Quick trip passes as fast as normal days.",
   "tip.look": "Changes only how the video looks, not the timing.",
   "tip.captions": "Your own words on the video, for example a trip name. Choose where it stands and when it shows.",
   "tip.dates": "Gives its own scene to days that are not in the trip list.",
@@ -253,5 +253,8 @@
   "credit.more": "Some feature ideas come from",
   "credit.moreShort": "More ideas from",
   "error.countries": "The list of countries did not load.",
-  "error.exporter": "The video maker did not load. Check your connection, reload the page and choose your file again."
+  "error.exporter": "The video maker did not load. Check your connection, reload the page and choose your file again.",
+  "parts.manual": "Manual",
+  "parts.unit": "s",
+  "parts.mode": "Quick or manual time for {{dates}}"
 }

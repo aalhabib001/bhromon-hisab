@@ -116,6 +116,22 @@ describe('planning a film', () => {
     expect(Math.abs(film.duration - before.duration - 2)).toBeLessThan(0.5);
   });
 
+  it('lets a quick trip pass like everyday days, without touching the time of the others', () => {
+    const before = makeFilm(journal, all, random);
+    const [first, second] = before.scenes;
+    const film = makeFilm(journal, { ...all, parts: [{ from: first.trip.firstDay, to: first.trip.lastDay, seconds: null }] }, random);
+    expect(film.scenes.map((s) => s.seconds)).toEqual([null, second.seconds]);
+    expect(film.duration).toBeLessThan(before.duration - first.seconds! / 2);
+    expect(film.totalKm).toBeCloseTo(before.totalKm);
+  });
+
+  it('still makes a film when every trip is quick', () => {
+    const parts = makeFilm(flights(), all, random).scenes.map((s) => ({ from: s.trip.firstDay, to: s.trip.lastDay, seconds: null }));
+    const film = makeFilm(flights(), { ...all, parts }, random);
+    expect(film.legs.every((l) => l.trip === null)).toBe(true);
+    expect(film.legs.every((l) => l.duration > 0)).toBe(true);
+  });
+
   it('keeps the rest of a trip as scenes when a part covers only its middle', () => {
     const film = makeFilm(flights(), { ...all, parts: [{ from: '2026-06-10', to: '2026-06-11', seconds: 20 }] }, random);
     expect(film.scenes.map((s) => [s.trip.firstDay, s.trip.lastDay, s.part !== null])).toEqual([

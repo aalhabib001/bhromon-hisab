@@ -1,5 +1,6 @@
 import type { Film, Part, Scene } from './film/film';
 import { activeDays, type Days, staysIn } from './film/stays';
+import { clamp } from './geo';
 import { formatDayRange, formatNumber, t } from './i18n';
 import { loadCountries } from './map/countries';
 import { pickFor, type VehicleChoice, type VehiclePick } from './render/vehicles';
@@ -7,7 +8,8 @@ import { VEHICLES } from './timeline/vehicle';
 
 /** Trips listed until the user asks for all of them, longest first. */
 const SHORT_LIST = 4;
-const SECONDS = { min: 0.5, max: 90, step: 0.5, added: 15, alone: 30 };
+/** `max` is the end of the slider; a typed number can go up to `longest`. `manual` is the start for a trip that was quick. */
+const SECONDS = { min: 0.5, max: 90, longest: 300, step: 0.5, added: 15, alone: 30, manual: 5 };
 const PICKS: VehiclePick[] = ['recorded', 'dot', ...VEHICLES];
 
 export interface EditedPart extends Part {
@@ -44,7 +46,7 @@ function linkButton(label: string, tip: string, onClick: () => void): HTMLButton
   return button;
 }
 
-/** The list of trips, countries and days with a time slider for each. */
+/** The list of trips, countries and days with a time setting for each. */
 export class TripEditor {
   parts: EditedPart[] = [];
   vehicleChoices: VehicleChoice[] = [];
@@ -92,7 +94,10 @@ export class TripEditor {
       }
       group.list.append(this.row(scene, part));
     }
+    // The rows are new, so the control in use would lose the keyboard.
+    const inUse = (document.activeElement as HTMLElement).dataset.control;
     this.list.replaceChildren(...rows);
+    if (inUse) this.list.querySelector<HTMLElement>(`[data-control="${inUse}"]`)?.focus();
   }
 
   clear(): void {
@@ -111,7 +116,9 @@ export class TripEditor {
 
   /** Without its own time a trip shown alone would last only a few seconds. */
   private showAlone(days: Days): void {
-    if (!this.parts.some((p) => p.from >= days.from && p.to <= days.to)) {
+    const inside = (p: Part) => p.from >= days.from && p.to <= days.to;
+    if (!this.parts.some((p) => inside(p) && p.seconds !== null)) {
+      this.parts = this.parts.filter((p) => !inside(p));
       this.parts.push({ ...days, seconds: SECONDS.alone, country: null, trip: null });
     }
     this.onAlone(days);
@@ -151,30 +158,75 @@ export class TripEditor {
     this.onChange(parts[0]);
   }
 
-  /** Divides a trip into parts that share its time. Only a trip too short for the slider's minimum gets longer. */
+  /** Divides a trip into parts that share its time, or stay quick. Only a trip too short for the slider's minimum gets longer. */
   private split(scene: Scene, part: EditedPart | undefined, pieces: (Days & { country: string | null; days: number })[]): void {
     const trip = part?.trip ?? { from: scene.trip.firstDay, to: scene.trip.lastDay };
-    const shares = shareSeconds(scene.seconds ?? 0, pieces.map((p) => p.days));
-    this.replace(part, ...pieces.map(({ from, to, country }, i) => ({ from, to, country, trip, seconds: shares[i] })));
+    const shares = scene.seconds === null ? null : shareSeconds(scene.seconds, pieces.map((p) => p.days));
+    this.replace(part, ...pieces.map(({ from, to, country }, i) => ({ from, to, country, trip, seconds: shares && shares[i] })));
   }
 
   private groupRow(trip: Days, list: HTMLUListElement): HTMLLIElement {
     const parts = this.parts.filter((p) => sameDays(p.trip, trip));
-    const seconds = parts.reduce((sum, p) => sum + p.seconds, 0);
+    const timed = parts.flatMap((p) => p.seconds ?? []);
+    const seconds = timed.length ? timed.reduce((a, b) => a + b) : null;
     const name = document.createElement('strong');
     name.textContent = formatDayRange(trip.from, trip.to);
     const total = document.createElement('span');
     total.className = 'hint';
-    total.textContent = formatSeconds(seconds);
+    total.textContent = seconds === null ? t('parts.quick') : formatSeconds(seconds);
     const join = linkButton(t('parts.join'), t('tip.join'), () => {
       this.parts = this.parts.filter((p) => !sameDays(p.trip, trip));
-      this.replace(undefined, { ...trip, seconds: Math.min(SECONDS.max, seconds), country: null, trip: null });
+      this.replace(undefined, { ...trip, seconds: seconds && Math.min(SECONDS.longest, seconds), country: null, trip: null });
     });
     const row = document.createElement('li');
     const { options, actions } = this.options(trip);
     actions.append(join, linkButton(t('parts.alone'), t('tip.alone'), () => this.showAlone(trip)), this.vehicleSelect(trip));
     row.append(name, ' ', total, options, list);
     return row;
+  }
+
+  /** Slider, number box and the choice between quick and manual. Moving or typing also makes a quick trip manual. */
+  private timeControl(dates: string, seconds: number | null, onSet: (seconds: number | null) => void): HTMLDivElement {
+    const shown = seconds === null ? '' : String(toStep(seconds));
+    const input = (type: 'range' | 'number', max: number) => {
+      const el = document.createElement('input');
+      el.type = type;
+      el.min = String(SECONDS.min);
+      el.max = String(max);
+      el.step = String(SECONDS.step);
+      el.ariaLabel = t('parts.slider', { dates });
+      el.dataset.control = `${type} ${dates}`;
+      return el;
+    };
+    const slider = input('range', SECONDS.max);
+    const box = input('number', SECONDS.longest);
+    slider.value = shown || String(SECONDS.min);
+    box.value = shown;
+    slider.oninput = () => (box.value = slider.value);
+    slider.onchange = () => onSet(Number(slider.value));
+    box.onchange = () => {
+      // An emptied box goes back to what it was.
+      if (box.value) onSet(clamp(toStep(Number(box.value)), SECONDS.min, SECONDS.longest));
+      else box.value = shown;
+    };
+    box.onkeydown = (e) => {
+      if (e.key !== 'Enter') return;
+      // Enter would submit the form and start the export.
+      e.preventDefault();
+      box.blur();
+    };
+    const unit = document.createElement('span');
+    unit.textContent = t('parts.unit');
+
+    const mode = document.createElement('select');
+    mode.ariaLabel = t('parts.mode', { dates });
+    mode.dataset.control = `mode ${dates}`;
+    mode.append(new Option(t('parts.manual'), 'manual'), new Option(t('parts.quick'), 'quick', false, seconds === null));
+    mode.onchange = () => onSet(mode.value === 'quick' ? null : SECONDS.manual);
+    const control = document.createElement('div');
+    control.className = 'transport';
+    control.append(slider, box, unit, mode);
+    return control;
   }
 
   private row(scene: Scene, part: EditedPart | undefined): HTMLLIElement {
@@ -187,23 +239,9 @@ export class TripEditor {
     size.className = 'hint';
     size.textContent = t(trip.days === 1 ? 'parts.day' : 'parts.days', { days: trip.days, distance: formatNumber(trip.km, 0) });
 
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.min = String(SECONDS.min);
-    slider.max = String(SECONDS.max);
-    slider.step = String(SECONDS.step);
-    slider.value = String(seconds ?? SECONDS.min);
-    slider.ariaLabel = t('parts.slider', { dates });
-    const value = document.createElement('output');
-    value.textContent = seconds === null ? t('parts.quick') : formatSeconds(toStep(seconds));
-    slider.oninput = () => {
-      value.textContent = formatSeconds(Number(slider.value));
-    };
-    slider.onchange = () =>
-      this.replace(part, { ...range, country: part?.country ?? null, trip: part?.trip ?? null, seconds: Number(slider.value) });
-    const control = document.createElement('div');
-    control.className = 'transport';
-    control.append(slider, value);
+    const setSeconds = (value: number | null) =>
+      this.replace(part, { ...range, country: part?.country ?? null, trip: part?.trip ?? null, seconds: value });
+    const control = this.timeControl(dates, seconds, setSeconds);
 
     const { options, actions } = this.options(range);
     this.addSplitButtons(actions, scene, part, range);

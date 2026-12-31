@@ -381,7 +381,19 @@ a:not(.button) {
 
 /* The slider's row already has its own space above. */
 #scenes .transport {
+  flex-wrap: wrap;
   margin-top: 2px;
+}
+
+/* Long enough to drag precisely; on a phone the other fields go below it. */
+#scenes .transport input[type='range'] {
+  min-width: 180px;
+}
+
+/* Room for "300" and the arrows; the slider keeps the rest. */
+#scenes .transport input[type='number'] {
+  flex: none;
+  width: 4.6em;
 }
 
 /* A trip's options are secondary to its slider. */
@@ -402,8 +414,9 @@ a:not(.button) {
   font-size: 16px;
 }
 
-/* The vehicle list matches the other fields at a smaller size. */
-.actions select {
+/* A trip's small fields match the large ones. */
+#scenes select,
+#scenes input[type='number'] {
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
