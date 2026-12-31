@@ -103,6 +103,19 @@ describe('planning a film', () => {
     expect(film.duration).toBeLessThanOrEqual(65);
   });
 
+  it('changes only by the difference when a trip is changed, and leaves the other trips alone', () => {
+    // Short enough that the second trip has no scene of its own.
+    const options = { ...all, maxSeconds: 20 };
+    const before = makeFilm(journal, options, random);
+    const index = before.scenes.findIndex((s) => s.seconds !== null);
+    const { trip, seconds } = before.scenes[index];
+    const others = (film: typeof before) => film.scenes.filter((_, i) => i !== index).map((s) => s.seconds);
+    const film = makeFilm(journal, { ...options, parts: [{ from: trip.firstDay, to: trip.lastDay, seconds: seconds! + 2 }] }, random);
+    expect(others(before)).toContain(null);
+    expect(others(film)).toEqual(others(before));
+    expect(Math.abs(film.duration - before.duration - 2)).toBeLessThan(0.5);
+  });
+
   it('keeps the rest of a trip as scenes when a part covers only its middle', () => {
     const film = makeFilm(flights(), { ...all, parts: [{ from: '2026-06-10', to: '2026-06-11', seconds: 20 }] }, random);
     expect(film.scenes.map((s) => [s.trip.firstDay, s.trip.lastDay, s.part !== null])).toEqual([
