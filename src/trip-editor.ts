@@ -36,11 +36,13 @@ export class TripEditor {
   parts: EditedPart[] = [];
   vehicleChoices: VehicleChoice[] = [];
   private film?: Film;
+  private countries?: Promise<CountryAt>;
   private showsAll = false;
   /** Rows whose options are open, by their dates; the list is rebuilt after every change. */
   private readonly open = new Set<string>();
 
   /**
+   * @param loadCountries called once, when the first trip is listed
    * @param onChange called when the film must change, with the part that was changed or added
    * @param onVehicle called when only a vehicle changed
    * @param onAlone called when the user wants a video of just these days
@@ -48,7 +50,7 @@ export class TripEditor {
   constructor(
     private readonly list: HTMLElement,
     private readonly allButton: HTMLElement,
-    private readonly countries: Promise<CountryAt>,
+    private readonly loadCountries: () => Promise<CountryAt>,
     private readonly onChange: (focus?: Part) => void,
     private readonly onVehicle: () => void,
     private readonly onAlone: (days: Days) => void,
@@ -220,7 +222,7 @@ export class TripEditor {
       const pieces = days.map((d) => ({ ...d, country: part?.country ?? null, days: 1 }));
       actions.prepend(linkButton(t('parts.splitDays'), t('tip.splitDays'), () => this.split(scene, part, pieces)));
     }
-    const stays = staysIn(fixes, range, await this.countries);
+    const stays = staysIn(fixes, range, await (this.countries ??= this.loadCountries()));
     if (stays.length > 1) actions.prepend(linkButton(t('parts.splitCountries', { count: stays.length }), t('tip.splitCountries'), () => this.split(scene, part, stays)));
   }
 }

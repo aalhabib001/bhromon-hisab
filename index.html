@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="page.title"></title>
     <meta name="description" content="Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded." />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/anek-bangla/files/anek-bangla-latin-wdth-normal.woff2" />
     <link rel="canonical" href="https://safar.habib.com.bd/" />
     <link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -21,7 +22,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A phone with a travel video: glowing routes on a satellite map" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "safar.habib.com.bd", "alternateName": "ভ্রমণ হিসাব", "url": "https://safar.habib.com.bd/", "description": "Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "image": "https://safar.habib.com.bd/share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "aalhabib001", "url": "https://www.facebook.com/aalhabib001"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "safar.habib.com.bd", "alternateName": "ভ্রমণ.হিসাব.বাংলা", "url": "https://safar.habib.com.bd/", "description": "Turn your Google Maps Timeline into a travel map video for Reels, Shorts or YouTube. Free, no account, and your Timeline.json file is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "image": "https://safar.habib.com.bd/share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "aalhabib001", "url": "https://www.facebook.com/aalhabib001"}}</script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -153,8 +154,22 @@
           <label><input type="radio" name="phone" id="android" checked /><span>Android</span></label>
           <label><input type="radio" name="phone" id="iphone" /><span>iPhone</span></label>
         </fieldset>
-        <ol class="guide" id="androidSteps"></ol>
-        <ol class="guide" id="iphoneSteps"></ol>
+        <ol class="guide" id="androidSteps">
+          <li><div><strong data-i18n="how.android1"></strong><p data-i18n="how.android1More"></p></div></li>
+          <li><div><strong data-i18n="how.android2"></strong><p data-i18n="how.android2More"></p></div></li>
+          <li><div><strong data-i18n="how.android3"></strong><p data-i18n="how.android3More"></p></div></li>
+          <li><div><strong data-i18n="how.android4"></strong><p data-i18n="how.android4More"></p></div></li>
+          <li><div><strong data-i18n="how.android5"></strong><p data-i18n="how.android5More"></p></div></li>
+          <li><div><strong data-i18n="how.android6"></strong><p data-i18n="how.android6More"></p></div></li>
+        </ol>
+        <ol class="guide" id="iphoneSteps">
+          <li><div><strong data-i18n="how.iphone1"></strong><p data-i18n="how.iphone1More"></p></div></li>
+          <li><div><strong data-i18n="how.iphone2"></strong><p data-i18n="how.iphone2More"></p></div></li>
+          <li><div><strong data-i18n="how.iphone3"></strong><p data-i18n="how.iphone3More"></p></div></li>
+          <li><div><strong data-i18n="how.iphone4"></strong><p data-i18n="how.iphone4More"></p></div></li>
+          <li><div><strong data-i18n="how.iphone5"></strong><p data-i18n="how.iphone5More"></p></div></li>
+          <li><div><strong data-i18n="how.iphone6"></strong><p data-i18n="how.iphone6More"></p></div></li>
+        </ol>
         <p><a class="button" href="#start" data-i18n="how.done"></a></p>
         <p class="hint" data-i18n="how.older"></p>
 
@@ -216,10 +231,10 @@
       <section>
         <h2 data-i18n="open.heading"></h2>
         <p data-i18n="open.text"></p>
-        <p><a id="sourceLink" data-i18n="open.link"></a></p>
+        <p><a href="https://github.com/aalhabib001/bhromon-hisab" data-i18n="open.link"></a></p>
       </section>
       <footer>
-        <p><span data-i18n="credit.author"></span> <a id="authorLink"></a>.</p>
+        <p><span data-i18n="credit.author"></span> <a href="https://www.facebook.com/aalhabib001">aalhabib001</a>.</p>
         <p>
           <span data-i18n="credit.idea"></span>
           <a href="https://magictimeline.vercel.app/">Magic Timeline</a>

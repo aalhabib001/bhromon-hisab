@@ -19,7 +19,6 @@ import type { Caption } from './render/captions';
 import { type Look, measureLabel, Renderer } from './render/renderer';
 import { MAP_STYLES, type MapStyleName, type PaletteName, PALETTES } from './render/style';
 import type { VehicleChoice } from './render/vehicles';
-import { SITE } from './site';
 import { settingsStore } from './settings-store';
 import type { Journal } from './timeline/journal';
 import type { ParseReply } from './timeline/parse.worker';
@@ -44,8 +43,6 @@ const setText = (id: string, value: string) => {
 
 translatePage();
 showExportGuide();
-for (const [id, href] of [['sourceLink', SITE.source], ['authorLink', SITE.authorPage]]) byId<HTMLAnchorElement>(id).href = href;
-setText('authorLink', SITE.author);
 const range = byId<HTMLSelectElement>('range');
 const length = byId<HTMLSelectElement>('seconds');
 const limit = byId<HTMLSelectElement>('limit');
@@ -99,7 +96,7 @@ function showAlone({ from, to }: Days): void {
   build();
 }
 
-const tripEditor = new TripEditor(byId('scenes'), byId('allTrips'), loadCountries(), (focus) => build(focus), updateLook, showAlone);
+const tripEditor = new TripEditor(byId('scenes'), byId('allTrips'), loadCountries, (focus) => build(focus), updateLook, showAlone);
 const captionEditor = new CaptionEditor(byId('captions'), updateLook);
 
 const readLook = (): Look => ({
@@ -227,7 +224,8 @@ async function build(focus?: Part): Promise<void> {
     const ready = Promise.all([loadMap(film, signal), loadLabels(film, renderer, signal), loadBorders(film, signal)]).then(() => {});
     current = { film, renderer, ready };
     byId<HTMLButtonElement>('make').disabled = false;
-    tripEditor.show(film);
+    // The sample's trips are not listed, so it does not need the country shapes either.
+    if (!isSample) tripEditor.show(film);
     setText('filmLength', t('parts.length', { seconds: Math.round(film.duration) }));
     const shrunk = film.duration < film.fullDuration - 0.5;
     show('shrunk', shrunk);

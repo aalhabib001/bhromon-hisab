@@ -62,6 +62,11 @@ header {
   padding-top: 24px;
 }
 
+/* One line of Bangla is not worth a 446 KB font; the device has its own. */
+.hint[lang='bn'] {
+  font-family: sans-serif;
+}
+
 /* The site's address, small enough to stay beside the logo on a phone. */
 .name {
   color: var(--action);
